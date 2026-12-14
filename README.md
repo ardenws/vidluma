@@ -1,84 +1,95 @@
-![Vidluma — YouTube ve Instagram için video ve ses indirici](docs/banner.svg)
+![Vidluma — Save YouTube and Instagram media locally](docs/banner-en.svg)
+
+**English** · [Türkçe](README.tr.md)
 
 <p align="center">
   <strong>Chrome · Windows · v0.4.0</strong> &nbsp; / &nbsp;
-  <a href="#kurulum">Kurulum</a> &nbsp; · &nbsp;
-  <a href="#gizlilik">Gizlilik</a> &nbsp; · &nbsp;
+  <a href="#installation">Installation</a> &nbsp; · &nbsp;
+  <a href="#privacy">Privacy</a> &nbsp; · &nbsp;
   <a href="LICENSE">MIT</a>
 </p>
 
-**Vidluma** açık sekmedeki videonun mevcut çözünürlüklerini gösterir. Videoyu veya yalnızca sesini seçip dosyanın adını ve nereye kaydedileceğini belirleyebilirsiniz. İndirme ve dönüştürme Windows bilgisayarınızda gerçekleşir.
+**Vidluma** shows the available video resolutions for the current tab. Save a video or just its audio, choose a filename and folder, and follow the progress on the toolbar. Downloads and conversions run on your Windows computer.
 
-YouTube videoları, Shorts ve herkese açık Instagram Reels ile video gönderileri desteklenir. Arayüz Türkçedir.
+Vidluma supports YouTube videos and Shorts, plus public Instagram Reels and video posts. The extension interface is currently in Turkish.
 
-## Kullanım
+> [!WARNING]
+> **Account safety and disclaimer**
+>
+> Public visibility does not grant permission to download. Only download content you have the right to save, using methods the platform permits. Review the [YouTube Terms of Service](https://www.youtube.com/static?template=terms) and [Instagram Terms of Use](https://help.instagram.com/581066165581870) before use.
+>
+> Unauthorized automated access may lead to access restrictions or account suspension. Stop if the platform displays a warning. Do not try to bypass access restrictions.
+>
+> Vidluma is independent of YouTube, Google, Instagram and Meta. It does not read browser session cookies, but it cannot guarantee that your account will remain unrestricted. You are responsible for how you use it and the consequences of your use. See the [MIT license](LICENSE) for warranty and liability terms.
 
-1. Video sayfasındayken araç çubuğundaki **Vidluma** simgesine tıklayın.
-2. **Video** veya **Ses** sekmesinden formatı seçin. Kaynak yeterli bilgi sunuyorsa düğmede tahmini dosya boyutunu görürsünüz.
-3. Dosya adını ve klasörü kontrol edip **İndir** düğmesine basın. Pencereyi kapatabilirsiniz. Simge üzerindeki rozet ilerlemeyi gösterir.
+## Quick start
 
-| Çıktı | Seçenekler | Ne zaman kullanılır? |
+1. Open a supported video and click **Vidluma** on the Chrome toolbar.
+2. Select **Video** or **Ses** (audio). Choose a format and quality. The button shows an estimated file size when the source provides enough information.
+3. Review **Dosya adı** (filename) and **Kayıt klasörü** (destination). Click **İndir** (download). The download continues if you close the popup.
+
+| Output | Options | Best for |
 | --- | --- | --- |
-| MP4 / MKV | Kaynakta bulunan MP4 video çözünürlükleri | Görüntü ve sesi birlikte kaydetmek için |
-| MP3 | 128, 192, 256 veya 320 kbps | Çıktı bit hızını seçmek için |
-| M4A | Otomatik | Kaynakta varsa M4A ses akışını kullanmak için |
-| WAV | PCM | Ses düzenleme için |
+| MP4 / MKV | Available MP4 video resolutions | Saving video with audio when available |
+| MP3 | 128, 192, 256 or 320 kbps | Choosing an output bitrate |
+| M4A | Automatic | Using the source M4A stream when available |
+| WAV | PCM | Editing audio |
 
-Dosya adı platform, hesap, başlık veya tarih, kalite ve içerik kimliğinden oluşturulur. Örneğin `YT - Örnek Kanal - Kıyı Yürüyüşü - 1080p - [Abc123Xyz89].mp4`. Adı düzenleyebilir veya **Otomatik ad** ile geri yükleyebilirsiniz. Aynı isim varsa yeni dosyaya `(2)` gibi bir sıra numarası eklenir.
+Suggested filenames use the platform, creator, title or date, quality and media ID. For example, `YT - Example Channel - Coastal Walk - 1080p - [Abc123Xyz89].mp4`. Edit the name or click **Otomatik ad** to restore the suggestion. Existing files are preserved by adding a suffix such as `(2)`.
 
-İlk kayıt konumu **İndirilenler** klasörüdür. **İndirirken klasör seç…** seçeneği Windows klasör penceresini açar. Vidluma son seçtiğiniz klasörü ve formatı hatırlar.
+The default folder is **Downloads**. Select **İndirirken klasör seç…** to open the Windows folder picker when you start the download. Vidluma remembers your last folder and format.
 
-## Kurulum
+## Installation
 
-Windows üzerinde Chrome, Python 3.13 (Tk desteğiyle), Node.js, FFmpeg ve ffprobe gerekir. Python, Node.js ve FFmpeg araçlarına terminalden erişilebilmelidir.
+On Windows, install Chrome, Python 3.13 with Tk support, Node.js, FFmpeg and ffprobe. Make sure the command-line tools are available in PowerShell.
 
-### 1. Projeyi edinin
+### 1. Get the project
 
-[ZIP indir](https://github.com/ardenws/vidluma/archive/refs/heads/main.zip) ve arşivi kalıcı bir klasöre çıkarın. Git kullanıyorsanız PowerShell'de aşağıdaki komutları çalıştırın.
+[Download the ZIP](https://github.com/ardenws/vidluma/archive/refs/heads/main.zip) and extract it to a permanent folder, or clone the repository.
 
 ```powershell
 git clone https://github.com/ardenws/vidluma.git
 cd vidluma
 ```
 
-### 2. Yerel yardımcıyı kaydedin
+### 2. Register the local helper
 
-Proje klasöründe PowerShell açın. İlk komut yt-dlp ve varsayılan bileşenlerini yükler. İkinci komut Chrome'un yerel yardımcıyı çalıştırabilmesi için geçerli Windows kullanıcısına bir Native Messaging kaydı ekler.
+Run these commands in PowerShell from the project folder. The first installs yt-dlp and its default dependencies. The second registers the Native Messaging helper for your Windows user account.
 
 ```powershell
 python -m pip install -U "yt-dlp[default]"
 python host.py setup
 ```
 
-### 3. Chrome'a ekleyin
+### 3. Load the Chrome extension
 
-`chrome://extensions` sayfasında **Geliştirici modu** seçeneğini açın. **Paketlenmemiş öğe yükle** düğmesiyle yalnızca [extension](extension) klasörünü seçin. Vidluma'yı araç çubuğuna sabitleyin.
+Open `chrome://extensions`, enable **Developer mode**, click **Load unpacked** and select the [extension](extension) folder. Pin Vidluma to the toolbar.
 
-## Gizlilik
+## Privacy
 
-- Medya sorgusu eklentiyi açtığınızda başlar. Arka planda sekme geçmişi taranmaz.
-- Chrome izinleri [aktif sekme ve Native Messaging](extension/manifest.json) ile sınırlıdır. Tarayıcı oturum çerezleri okunmaz.
-- Eklenti desteklenen bağlantıdan içerik kimliğini çıkarır. Yerel Python yardımcısı bu kimlikten medya adresini oluşturur. yt-dlp ilgili platforma ve medya sunucularına bağlanır.
-- Vidluma telemetri göndermez ve yerel ağda dinleme portu açmaz. Klasör tercihi Windows kullanıcı profilinde, format tercihleri uzantının yerel depolamasında tutulur.
+- Media lookup starts when you open the extension. Vidluma does not scan browsing history in the background.
+- Chrome permissions are limited to [activeTab and nativeMessaging](extension/manifest.json). Vidluma does not read browser session cookies.
+- The extension extracts the media ID from the supported URL. The local Python helper reconstructs the media URL and yt-dlp contacts the platform and its media servers.
+- Vidluma sends no telemetry and opens no listening port on your network. It stores folder preferences in your Windows user profile and format preferences in extension storage.
 
-## Sınırlar ve sorun giderme
+## Limits and troubleshooting
 
-- Oturum gerektiren içerikler ve canlı yayınlar desteklenmez. Instagram çoklu gönderilerinde yalnızca ilk öğe değerlendirilir. Platformlar herkese açık içeriklerde de erişimi kısıtlayabilir.
-- Ses yoksa seçenek **Sessiz** olarak işaretlenebilir. Ayrı video ve ses akışlarında her biri ilerleme çubuğunun yarısını temsil eder.
-- **Yardımcı bulunamadı** hatasında veya proje klasörünü taşıdıktan sonra `python host.py setup` komutunu tekrar çalıştırın.
-- Kalite listesi açılmıyorsa yt-dlp'yi kurulumdaki komutla güncelleyin. Eklenti dosyalarını güncelledikten sonra `chrome://extensions` üzerinden **Yenile** simgesine tıklayın.
+- Live streams and content requiring sign-in are unsupported. Only the first item of an Instagram carousel is considered. Platforms may restrict access even to public content.
+- **Sessiz** marks a video without audio. For separate video and audio streams, each stream accounts for half of the progress bar.
+- If Chrome cannot find the native helper or you move the project folder, run `python host.py setup` again.
+- If the quality list fails to load, update yt-dlp using the installation command above. After updating extension files, click **Reload** in `chrome://extensions`.
 
-## Geliştirme ve kaldırma
+## Tests and removal
 
-Çevrimdışı testler için proje klasöründe aşağıdaki komutları çalıştırın.
+Run the offline tests from the project folder.
 
 ```powershell
 node test.cjs
 python -m unittest test_host
 ```
 
-Kaldırmak için `python host.py remove` komutunu çalıştırın ve uzantıyı Chrome'dan kaldırın. Daha önce indirdiğiniz dosyalar korunur.
+To uninstall, run `python host.py remove` and remove the extension from Chrome. Previously downloaded files are preserved.
 
-## Lisans
+## License
 
-Vidluma [MIT lisansıyla](LICENSE) dağıtılır. [yt-dlp](https://github.com/yt-dlp/yt-dlp) ve [FFmpeg](https://ffmpeg.org/) ayrı kurulur ve kendi lisanslarına tabidir. Yalnızca indirme izniniz bulunan içerikleri kaydedin.
+Vidluma is available under the [MIT license](LICENSE). [yt-dlp](https://github.com/yt-dlp/yt-dlp) and [FFmpeg](https://ffmpeg.org/) are installed separately under their respective licenses.
