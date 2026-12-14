@@ -87,3 +87,54 @@ test('continues writing after a failed storage operation', async () => {
   await history.record(request, 'success.mp4');
   assert.deepEqual(history.data[key].map(entry => entry.filename), ['success.mp4']);
 });
+
+const popupScript = readFileSync(join(__dirname, 'extension', 'history.js'), 'utf8');
+function panelWith(storage) {
+  function element() {
+    return {
+      children: [], classList: {toggle() {}}, dataset: {},
+      append(...nodes) { this.children.push(...nodes); },
+      replaceChildren(...nodes) { this.children = nodes; },
+      querySelectorAll() { return []; },
+      setAttribute() {},
+      addEventListener(event, handler) { this[event] = handler; }
+    };
+  }
+  const toggle = element(), panel = element();
+  toggle.hidden = panel.hidden = true;
+  vm.runInNewContext(popupScript, {
+    chrome: {storage},
+    document: {
+      documentElement: {lang: 'tr'}, createElement: element, createElementNS: element,
+      querySelector: id => id === '#history-toggle' ? toggle : panel
+    },
+    MutationObserver: class { observe() {} }
+  });
+  assert.equal(toggle.hidden, false);
+  toggle.click();
+  return panel;
+}
+
+test('missing storage shows reload guidance without interrupting popup startup', () => {
+  const panel = panelWith(undefined);
+  assert.match(panel.children[2].textContent, /chrome:\/\/extensions/);
+});
+
+test('history opens without change events and refreshes on demand', async () => {
+  const panel = panelWith({local: {async get() {
+    return {[key]: [{filename:'sample.mp4', format:'mp4', time:1}]};
+  }}});
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(panel.children[1].children.length, 1);
+});
+
+test('local history changes refresh an open panel', async () => {
+  let listener;
+  let reads = 0;
+  panelWith({local: {async get() { reads++; return {}; }},
+    onChanged: {addListener(fn) { listener = fn; }}});
+  listener({[key]:{}}, 'sync');
+  listener({[key]:{}}, 'local');
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(reads, 2);
+});

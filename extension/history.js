@@ -1,5 +1,6 @@
 (() => {
   const storageKey = 'downloadHistory';
+  const storage = globalThis.chrome?.storage;
   const toggle = document.querySelector('#history-toggle');
   const panel = document.querySelector('#history-panel');
   const heading = document.createElement('div');
@@ -13,6 +14,7 @@
       clear: 'Tümünü temizle',
       remove: filename => filename + ' kaydını sil',
       empty: 'Henüz indirme yok.',
+      unavailable: 'Geçmiş için depolama erişimi gerekli. chrome://extensions sayfasından Vidluma’yı yenileyin.',
       loadError: 'İndirme geçmişi okunamadı.',
       changeError: 'İndirme geçmişi güncellenemedi.'
     },
@@ -21,6 +23,7 @@
       clear: 'Clear all',
       remove: filename => 'Remove ' + filename + ' from history',
       empty: 'No downloads yet.',
+      unavailable: 'Storage access is unavailable. Reload Vidluma at chrome://extensions.',
       loadError: 'Could not load download history.',
       changeError: 'Could not update download history.'
     }
@@ -110,8 +113,13 @@
 
   async function refresh() {
     const version = ++readVersion;
+    if (!storage?.local?.get) {
+      error = 'unavailable';
+      render();
+      return;
+    }
     try {
-      const stored = (await chrome.storage.local.get(storageKey))[storageKey];
+      const stored = (await storage.local.get(storageKey))[storageKey];
       if (version !== readVersion || panel.hidden) return;
       entries = Array.isArray(stored) ? stored.filter(entry =>
         typeof entry?.filename === 'string' && typeof entry.format === 'string' &&
@@ -157,7 +165,7 @@
     toggle.focus();
   });
   clear.addEventListener('click', () => mutate({type: 'history:clear'}));
-  chrome.storage.onChanged.addListener((changes, area) => {
+  storage?.onChanged?.addListener?.((changes, area) => {
     if (!panel.hidden && area === 'local' && storageKey in changes) refresh();
   });
   new MutationObserver(localize).observe(document.documentElement, {
