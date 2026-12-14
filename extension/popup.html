@@ -3,33 +3,53 @@
 <meta charset="utf-8">
 <title>Vidluma</title>
 <link rel="stylesheet" href="popup.css">
+<link rel="stylesheet" href="history.css">
+<script defer src="i18n.js"></script>
 <script defer src="popup.js"></script>
-<header><img src="icons/48.png" width="30" height="30" alt="">Vidluma<small id="source"></small></header>
+<script defer src="history.js"></script>
+<header>
+  <img src="icons/48.png" width="30" height="30" alt="">Vidluma
+  <small id="source"></small>
+  <select id="language" aria-label="Dil" data-i18n-label="language">
+    <option value="tr" lang="tr">Türkçe</option>
+    <option value="en" lang="en">English</option>
+  </select>
+  <button type="button" id="history-toggle" aria-expanded="false" aria-controls="history-panel" hidden></button>
+</header>
+<section id="history-panel" aria-labelledby="history-title" hidden></section>
 <p id="title">Video aranıyor…</p>
 <div id="details"></div>
 <form hidden>
   <div class="modes">
     <label><input type="radio" name="mode" value="video" checked>
-      <svg viewBox="0 0 24 24"><rect x="2" y="5" width="14" height="14" rx="3"/><path d="m16 10 6-4v12l-6-4"/></svg>Video</label>
+      <svg viewBox="0 0 24 24"><rect x="2" y="5" width="14" height="14" rx="3"/><path d="m16 10 6-4v12l-6-4"/></svg><span data-i18n="video">Video</span></label>
     <label><input type="radio" name="mode" value="audio">
-      <svg viewBox="0 0 24 24"><path d="M9 17V6l12-3v12"/><ellipse cx="6" cy="17" rx="3" ry="2.5"/><ellipse cx="18" cy="15" rx="3" ry="2.5"/></svg>Ses</label>
+      <svg viewBox="0 0 24 24"><path d="M9 17V6l12-3v12"/><ellipse cx="6" cy="17" rx="3" ry="2.5"/><ellipse cx="18" cy="15" rx="3" ry="2.5"/></svg><span data-i18n="audio">Ses</span></label>
   </div>
   <div class="pair">
-    <div><label for="format">Format</label><select id="format"></select></div>
-    <div><label for="quality">Kalite</label><select id="quality"></select></div>
+    <div><label for="format" data-i18n="format">Format</label><select id="format"></select></div>
+    <div><label for="quality" data-i18n="quality">Kalite</label><select id="quality"></select></div>
   </div>
-  <div class="row"><label for="name">Dosya adı</label>
-    <button type="button" id="reset" hidden>Otomatik ad</button>
+  <div class="row"><label for="name" data-i18n="filename">Dosya adı</label>
+    <button type="button" id="reset" data-i18n="automaticName" hidden>Otomatik ad</button>
   </div>
   <div class="field"><input id="name" maxlength="150" required autocomplete="off" spellcheck="false"><span id="suffix"></span></div>
-  <label for="folder">Kayıt klasörü</label>
+  <div class="row">
+    <label for="folder" data-i18n="folder">Kayıt klasörü</label>
+    <button type="button" class="open-folder" data-i18n="openFolder">Klasörü aç</button>
+  </div>
   <div class="directory">
     <svg viewBox="0 0 24 24"><path d="M3 7V5a1 1 0 0 1 1-1h6l2 3h8a1 1 0 0 1 1 1v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Zm0 3h18"/></svg>
-    <select id="folder"><option value="downloads">İndirilenler</option><option value="pick">İndirirken klasör seç…</option></select>
+    <select id="folder">
+      <option value="downloads" data-i18n="downloads">İndirilenler</option>
+      <option value="pick" data-i18n="pickFolder">İndirirken klasör seç…</option>
+    </select>
   </div>
   <button id="download" disabled><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span>İndir</span><small id="estimate"></small></button>
 </form>
-<progress hidden max="100"></progress>
+<button type="button" class="open-folder shortcut" data-i18n="openFolder">Klasörü aç</button>
+<progress hidden max="100" aria-label="İndirme ilerlemesi" data-i18n-label="progress"></progress>
 <footer role="status"></footer>
-<button id="retry" hidden>Yeniden dene</button>
+<button type="button" id="cancel" hidden>İndirmeyi iptal et</button>
+<button type="button" id="retry" data-i18n="retry" hidden>Yeniden dene</button>
 </html>

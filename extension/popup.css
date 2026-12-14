@@ -3,11 +3,13 @@
 [hidden], :empty:is(footer,#details,#estimate,#source) { display:none !important }
 body { margin:0; width:364px; padding:18px 20px 20px; color:#f7f6ff; background:radial-gradient(ellipse 85% 220px at 90% -50px,#322747,transparent),#15151e; font:14px/1.4 "Segoe UI",sans-serif }
 header,.modes,.modes label,button,.row,.field,.directory,#source { display:flex; align-items:center; gap:8px }
-header { font-size:19px; font-weight:700; letter-spacing:-.7px }
+header { font-size:18px; font-weight:700; letter-spacing:-.7px; gap:6px }
 svg { flex:none; width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round }
 #source { margin-left:auto; font-size:11px; font-weight:600; letter-spacing:.2px; color:#ded9ee; padding:4px 10px; border-radius:20px; background:#ffffff0b; border:1px solid #ffffff13 }
 #source::before { content:""; width:7px; height:7px; background:#ff5e66; border-radius:50% }
 #source.instagram::before { background:linear-gradient(45deg,#ffcf66,#ff4986,#aa68ff) }
+#language { margin-left:auto; width:auto; height:29px; padding:0 5px 0 8px; font-size:12px; font-weight:500; letter-spacing:normal }
+#source:not(:empty) + #language { margin-left:0 }
 p { margin:16px 0 0; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; overflow-wrap:anywhere; font-size:16px; letter-spacing:-.25px; font-weight:600 }
 #details { margin-top:4px; color:var(--muted); font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
 .modes { margin:16px 0 2px; background:#0e0e16; padding:4px; border-radius:13px; gap:4px }
@@ -28,10 +30,17 @@ select:focus-visible,button:focus-visible,.field:focus-within,.modes label:has(:
 #suffix { color:var(--accent); font-size:13px; font-weight:600 }
 #reset { padding:0; background:none; font-size:12px; color:var(--accent) }
 .directory { position:relative }
+.open-folder { padding:2px 0; gap:5px; color:var(--accent); background:none; font-size:12px; font-weight:600 }
+.open-folder::after { content:"↗"; font-size:14px; line-height:1 }
+.open-folder:hover { color:white }
+.shortcut { margin:12px auto 0 }
+#history-panel[hidden] ~ form:not([hidden]) + .shortcut { display:none }
 .directory svg { position:absolute; left:12px; color:var(--accent); pointer-events:none }
 #folder { padding-left:37px; font-size:13px }
 #download,#retry { margin-top:18px; width:100%; height:43px; border-radius:11px; background:linear-gradient(110deg,#d5c2ff,#b99aff); color:#211537; justify-content:center; font-weight:700; box-shadow:0 4px 15px #100a204d }
 #download:hover,#retry:hover { filter:brightness(1.07) }
+#cancel { margin:12px auto 0; padding:6px 12px; border:1px solid var(--line); border-radius:8px; background:var(--panel); color:var(--accent); font-size:12px; font-weight:600 }
+#cancel:hover:enabled { border-color:var(--accent) }
 #estimate { border-left:1px solid #24114742; padding-left:9px; font-weight:600; font-size:12px }
 button:disabled { opacity:.6; cursor:default }
 progress { width:100%; height:7px; margin-top:15px; accent-color:var(--accent) }

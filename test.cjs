@@ -1,16 +1,34 @@
 const assert = require('node:assert/strict');
-let listener, badge, request, reply;
+const storage = {};
+global.importScripts = (...files) => {
+  for (const file of files) require('node:vm').runInThisContext(
+    require('node:fs').readFileSync(require.resolve('./extension/' + file), 'utf8'));
+};
+let listener, badge, request, reply, disconnected, notifyDisconnect;
+let controlMessages = [];
 global.chrome = {
+  storage: {local:{
+    async get(key){return {[key]:storage[key]};},
+    async set(data){Object.assign(storage,data);},
+    async remove(key){delete storage[key];}
+  }},
   action: {
     setBadgeText({text}){badge = text},
     setBadgeBackgroundColor(){}, setTitle(){}
   },
   runtime: {
     onMessage:{addListener(fn){listener=fn}},
-    connectNative(){return {
-      onDisconnect:{addListener(){}}, onMessage:{addListener(fn){reply=fn}},
-      postMessage(data){request=data}, disconnect(){}
-    }}
+    connectNative(){
+      disconnected = false;
+      return {
+        onDisconnect:{addListener(fn){notifyDisconnect=fn}}, onMessage:{addListener(fn){reply=fn}},
+        postMessage(data){
+          if (data.type === 'cancel') controlMessages.push(data);
+          else request = data;
+        },
+        disconnect(){disconnected=true; notifyDisconnect()}
+      };
+    }
   }
 };
 require('./extension/worker.js');
@@ -29,7 +47,7 @@ function send(message={type:'status'}) {
   reply({progress:42,info:'%42'});
   assert.equal(send().progress,42);
   assert.equal(send().busy,true);
-  reply({path:'test.mp4'});
+  reply({path:'downloads/test.mkv'});
   await Promise.resolve();
   assert.equal(badge,'✓');
   assert.equal(send().busy,false);
@@ -39,5 +57,41 @@ function send(message={type:'status'}) {
   await Promise.resolve();
   assert.equal(send().error,'test');
   assert.equal(badge,'!');
+  assert.equal(send({type:'cancel'}).busy,false);
+  assert.equal(controlMessages.length,0);
+  send({type:'download',...audio,language:'en'});
+  assert.deepEqual(request,{...audio,language:'en'});
+  assert.equal(send({type:'cancel'}).cancellable,false);
+  assert.equal(controlMessages.length,0);
+  reply({phase:'transfer'});
+  assert.equal(send().cancellable,true);
+  assert.equal(send({type:'cancel'}).cancelling,true);
+  send({type:'cancel'});
+  assert.deepEqual(controlMessages,[{type:'cancel'}]);
+  assert.equal(disconnected,false);
+  assert.equal(send().busy,true);
+  reply({progress:80,info:'%80'});
+  assert.equal(send().info,'İndirme iptal ediliyor…');
+  assert.equal(send().progress,undefined);
+  reply({cancelled:true,reason:'download'});
+  await Promise.resolve();
+  assert.equal(send().busy,false);
+  assert.equal(send().cancelling,false);
+  assert.equal(send().cancelled,true);
+  assert.equal(send().error,undefined);
+  assert.equal(send().info,'İndirme iptal edildi.');
+  assert.equal(disconnected,true);
+  assert.equal(badge,'');
+  send({type:'download',...audio});
+  reply({cancelled:true});
+  await Promise.resolve();
+  assert.equal(send().info,'Klasör seçimi iptal edildi.');
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(storage.downloadHistory.length,1);
+  assert.equal(storage.downloadHistory[0].filename,'test.mkv');
+  assert.equal(storage.downloadHistory[0].format,'mkv');
+  const cleared = await new Promise(resolve => listener({type:'history:clear'}, {}, resolve));
+  assert.equal(cleared.ok,true);
+  assert.equal(storage.downloadHistory,undefined);
   console.log('OK');
 })();

@@ -3,7 +3,7 @@
 [English](README.md) · **Türkçe**
 
 <p align="center">
-  <strong>Chrome · Windows · v0.4.0</strong> &nbsp; / &nbsp;
+  <strong>Chrome · Windows · v0.5.0</strong> &nbsp; / &nbsp;
   <a href="#kurulum">Kurulum</a> &nbsp; · &nbsp;
   <a href="#gizlilik">Gizlilik</a> &nbsp; · &nbsp;
   <a href="LICENSE">MIT</a>
@@ -11,7 +11,7 @@
 
 **Vidluma** açık sekmedeki videonun mevcut çözünürlüklerini gösterir. Videoyu veya yalnızca sesini seçip dosyanın adını ve nereye kaydedileceğini belirleyebilirsiniz. İndirme ve dönüştürme Windows bilgisayarınızda gerçekleşir.
 
-YouTube videoları, Shorts ve herkese açık Instagram Reels ile video gönderileri desteklenir. Arayüz Türkçedir.
+YouTube videoları, Shorts ve herkese açık Instagram Reels ile video gönderileri desteklenir. Arayüz Chrome diline göre Türkçe veya İngilizce açılır. Diğer dillerde İngilizce kullanılır. Dil seçicisinden tercihinizi değiştirebilirsiniz.
 
 > [!WARNING]
 > **Hesap güvenliği ve sorumluluk reddi**
@@ -26,7 +26,7 @@ YouTube videoları, Shorts ve herkese açık Instagram Reels ile video gönderil
 
 1. Video sayfasındayken araç çubuğundaki **Vidluma** simgesine tıklayın.
 2. **Video** veya **Ses** sekmesinden formatı seçin. Kaynak yeterli bilgi sunuyorsa düğmede tahmini dosya boyutunu görürsünüz.
-3. Dosya adını ve klasörü kontrol edip **İndir** düğmesine basın. Pencereyi kapatabilirsiniz. Simge üzerindeki rozet ilerlemeyi gösterir.
+3. Dosya adını ve klasörü kontrol edip **İndir** düğmesine basın. Pencereyi kapatabilirsiniz. Simge üzerindeki rozet ilerlemeyi gösterir. Sürmekte olan indirmeyi durdurmak için pencereyi tekrar açıp **İndirmeyi iptal et** düğmesine basın.
 
 | Çıktı | Seçenekler | Ne zaman kullanılır? |
 | --- | --- | --- |
@@ -39,9 +39,15 @@ Dosya adı platform, hesap, başlık veya tarih, kalite ve içerik kimliğinden 
 
 İlk kayıt konumu **İndirilenler** klasörüdür. **İndirirken klasör seç…** seçeneği Windows klasör penceresini açar. Vidluma son seçtiğiniz klasörü ve formatı hatırlar.
 
+**Klasörü aç** düğmesi seçili klasörü Windows Gezgini’nde açar. Henüz klasör seçmediyseniz son kayıt klasörü veya İndirilenler açılır.
+
+### İndirme geçmişi
+
+Pencerenin üstündeki geçmiş düğmesi son 30 başarılı indirmeyi gösterir. Kayıtları tek tek silebilir veya listeyi temizleyebilirsiniz. Geçmişi temizlemek dosyaları bilgisayarınızdan silmez.
+
 ## Kurulum
 
-Windows üzerinde Chrome, Python 3.13 (Tk desteğiyle), Node.js, FFmpeg ve ffprobe gerekir. Python, Node.js ve FFmpeg araçlarına terminalden erişilebilmelidir.
+Windows üzerinde Chrome, Python 3.13 veya üzeri (Tk desteğiyle), Node.js, FFmpeg ve ffprobe gerekir. Python, Node.js ve FFmpeg araçlarına terminalden erişilebilmelidir.
 
 ### 1. Projeyi edinin
 
@@ -53,6 +59,10 @@ cd vidluma
 ```
 
 ### 2. Yerel yardımcıyı kaydedin
+
+**Hızlı kurulum** için arşivden çıkardığınız proje klasöründeki [install.cmd](install.cmd) dosyasına çift tıklayın. Araç bağımlılıkları kontrol eder ve yardımcıyı Windows kullanıcı hesabınıza kaydeder. yt-dlp eksikse pip ile kurmadan önce onay ister. Diğer eksik araçları ayrıca kurmanız gerekir. Kurulum başarılıysa doğrudan 3. adıma geçin. Yalnızca ön koşulları denetlemek için PowerShell'de `./install.cmd --check` çalıştırın.
+
+**Elle kurulum**
 
 Proje klasöründe PowerShell açın. İlk komut yt-dlp ve varsayılan bileşenlerini yükler. İkinci komut Chrome'un yerel yardımcıyı çalıştırabilmesi için geçerli Windows kullanıcısına bir Native Messaging kaydı ekler.
 
@@ -68,8 +78,9 @@ python host.py setup
 ## Gizlilik
 
 - Medya sorgusu eklentiyi açtığınızda başlar. Arka planda sekme geçmişi taranmaz.
-- Chrome izinleri [aktif sekme ve Native Messaging](extension/manifest.json) ile sınırlıdır. Tarayıcı oturum çerezleri okunmaz.
+- [Chrome izinleri](extension/manifest.json) aktif sekmeyi, yerel yardımcıyla iletişimi ve yerel depolamayı kapsar. Tarayıcı oturum çerezleri okunmaz.
 - Eklenti desteklenen bağlantıdan içerik kimliğini çıkarır. Yerel Python yardımcısı bu kimlikten medya adresini oluşturur. yt-dlp ilgili platforma ve medya sunucularına bağlanır.
+- İndirme geçmişi Chrome profilinizde kalır. Dosya adı, format ve zaman bilgisi saklanır. Dosya adında hesap adı veya içerik kimliği bulunabilir. Geçmişe tam klasör yolu veya kaynak bağlantısı kaydedilmez.
 - Vidluma telemetri göndermez ve yerel ağda dinleme portu açmaz. Klasör tercihi Windows kullanıcı profilinde, format tercihleri uzantının yerel depolamasında tutulur.
 
 ## Sınırlar ve sorun giderme
@@ -85,6 +96,8 @@ python host.py setup
 
 ```powershell
 node test.cjs
+node test-history.cjs
+node test-ui.cjs
 python -m unittest test_host
 ```
 
