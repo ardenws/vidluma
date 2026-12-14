@@ -1,0 +1,5 @@
+__pycache__/
+*.py[cod]
+/test-output/
+/launch.cmd
+/local.utube.json
