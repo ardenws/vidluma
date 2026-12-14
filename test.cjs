@@ -1,26 +1,43 @@
 const assert = require('node:assert/strict');
-let click, badge, request, reply;
+let listener, badge, request, reply;
 global.chrome = {
   action: {
-    onClicked: {addListener(fn){click = fn}},
     setBadgeText({text}){badge = text},
     setBadgeBackgroundColor(){}, setTitle(){}
   },
-  runtime: {connectNative(){return {
-    onDisconnect:{addListener(){}}, onMessage:{addListener(fn){reply=fn}},
-    postMessage(data){request=data}, disconnect(){}
-  }}}
+  runtime: {
+    onMessage:{addListener(fn){listener=fn}},
+    connectNative(){return {
+      onDisconnect:{addListener(){}}, onMessage:{addListener(fn){reply=fn}},
+      postMessage(data){request=data}, disconnect(){}
+    }}
+  }
 };
 require('./extension/worker.js');
+function send(message={type:'status'}) {
+  let response;
+  listener(message, {}, state => response = {...state});
+  return response;
+}
 (async()=>{
-  await click({url:'https://example.com/watch?v=jNQXAC9IVRw'});
-  assert.equal(badge,'!');
-  assert.equal(request,undefined);
-  const task=click({url:'https://www.youtube.com/watch?v=jNQXAC9IVRw&list=123'});
-  await click({url:'https://www.youtube.com/shorts/aqz-KE-bpKQ'});
-  assert.deepEqual(request,{id:'jNQXAC9IVRw'});
+  const video = {id:'jNQXAC9IVRw', mode:'video', quality:'398+140', name:'Deneme',ext:'mkv',folder:'saved'};
+  const audio = {...video, mode:'audio', quality:'192', ext:'mp3',folder:'pick'};
+  assert.equal(send().busy,false);
+  assert.equal(send({type:'download',...video}).busy,true);
+  send({type:'download',...audio});
+  assert.deepEqual(request,video);
+  reply({progress:42,info:'%42'});
+  assert.equal(send().progress,42);
+  assert.equal(send().busy,true);
   reply({path:'test.mp4'});
-  await task;
+  await Promise.resolve();
   assert.equal(badge,'✓');
+  assert.equal(send().busy,false);
+  send({type:'download',...audio});
+  assert.deepEqual(request,audio);
+  reply({error:'test'});
+  await Promise.resolve();
+  assert.equal(send().error,'test');
+  assert.equal(badge,'!');
   console.log('OK');
 })();

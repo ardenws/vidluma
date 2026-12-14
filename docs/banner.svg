@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="280" viewBox="0 0 1100 280" role="img" aria-label="Vidluma — YouTube ve Instagram için yerel video ve ses indirici">
+  <defs>
+    <linearGradient id="bg" x2="1" y2=".4"><stop stop-color="#151420"/><stop offset="1" stop-color="#302453"/></linearGradient>
+    <linearGradient id="lav" x2=".8" y2="1"><stop stop-color="#eadfff"/><stop offset="1" stop-color="#a181ff"/></linearGradient>
+    <path id="wave" d="M0 0v12m16-35v58m16-77v96m16-68v40m16-81v122m16-92v62m16-43v24m16-54v84m16-114v144m16-108v72m16-56v40m16-79v118m16-88v58m16-43v28m16-63v98m16-74v50m16-36v22m16-17v12" fill="none" stroke-linecap="round" stroke-width="8"/>
+  </defs>
+  <rect width="1100" height="280" rx="28" fill="url(#bg)"/>
+  <g transform="translate(64 76)">
+    <rect width="128" height="128" rx="30" fill="url(#lav)"/>
+    <path d="M28 35 64 96 100 35M64 29v23" stroke="#201433" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  </g>
+  <g font-family="Segoe UI,Arial,sans-serif">
+    <text x="226" y="144" fill="#faf8ff" font-size="76" letter-spacing="-3" font-weight="700">Vidluma</text>
+    <text x="230" y="187" fill="#d5c9f5" font-size="23">YouTube ve Instagram için video ve ses indirici</text>
+  </g>
+  <use href="#wave" transform="translate(760 134)" stroke="url(#lav)"/>
+</svg>

@@ -1,4 +1,4 @@
-let active = false;
+let state = {busy:false};
 
 function status(text, title, color) {
   chrome.action.setBadgeBackgroundColor({color});
@@ -6,17 +6,17 @@ function status(text, title, color) {
   chrome.action.setTitle({title});
 }
 
-chrome.action.onClicked.addListener(async tab => {
-  if (active) return;
-  active = true;
+chrome.runtime.onMessage.addListener((message, sender, respond) => {
+  if (message.type === 'download' && !state.busy) {
+    const {id, mode, quality, name, ext, folder} = message;
+    download({id, mode, quality, name, ext, folder});
+  }
+  respond(state);
+});
+
+async function download(request) {
+  state = {busy:true, id:request.id, info:request.folder === 'pick' ? 'Klasör seçimi bekleniyor…' : 'İndirme başlatılıyor…'};
   try {
-    const url = new URL(tab.url || 'about:blank');
-    const id = url.pathname === '/watch' ? url.searchParams.get('v')
-      : url.pathname.match(/^\/shorts\/([\w-]{11})\/?$/)?.[1];
-    if (!['www.youtube.com','youtube.com','m.youtube.com'].includes(url.hostname)
-        || !id || !/^[\w-]{11}$/.test(id)) {
-      throw Error('Önce bir YouTube videosu açın.');
-    }
     status('↓', 'İndiriliyor…', '#2457c6');
     const result = await new Promise((resolve, reject) => {
       const port = chrome.runtime.connectNative('local.utube');
@@ -24,16 +24,29 @@ chrome.action.onClicked.addListener(async tab => {
         reject(Error(chrome.runtime.lastError?.message || 'Bağlantı kesildi.'));
       });
       port.onMessage.addListener(message => {
+        if (Number.isFinite(message.progress)) {
+          state.progress = message.progress;
+          state.info = message.info;
+          status(message.progress + '%', message.info, '#6245bb');
+          return;
+        }
         resolve(message);
         port.disconnect();
       });
-      port.postMessage({id});
+      port.postMessage(request);
     });
     if (result.error) throw Error(result.error);
-    status('✓', 'İndirildi • ' + result.path, '#087853');
+    if (result.cancelled) {
+      state.info = 'Klasör seçimi iptal edildi.';
+      status('', 'Vidluma', '#6245bb');
+      return;
+    }
+    state.info = 'Kaydedildi · ' + result.path.split(/[\\/]/).pop();
+    status('✓', state.info, '#087853');
   } catch (e) {
+    state.error = e.message;
     status('!', e.message, '#b42318');
   } finally {
-    active = false;
+    state.busy = false;
   }
-});
+}

@@ -1,14 +1,17 @@
 {
   "manifest_version": 3,
-  "name": "uTube",
-  "version": "0.1.0",
+  "name": "Vidluma",
+  "version": "0.4.0",
+  "description": "YouTube ve Instagram videolarını seçtiğiniz kalitede video veya ses olarak kaydedin.",
+  "icons": {"16":"icons/16.png","32":"icons/32.png","48":"icons/48.png","128":"icons/128.png"},
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAuO4yOux36dhE611tnvJyqHa8/ELQ9CNrxDhfAd2E7TsYkmTuQp74m+cKCSXsHxyt3I15OTeDTlYAkzmQn59bIOeZ6PAhmRXuMpIOFQFSFAyI93G+ooJvS176rhdroXIGOU3VDBGhstUugnCTWfXe4OAXEDJjnRO04fMqpkCfFEBOMAiY4FjTge20QVg3/1oSkCDoiF0JHpWysW2r6HiOTwv3zkn+CcO0E36ZkgYOBUQO5Fd3UEN5oAeuUhBMYnnd5Ib85hmJAF81b45724fEwo1PNDEQ2/JAknvfEqkMoYGGWfZtgNvA+ZMRaA1q0dSWuyn2JGBkypLP8bAarVKY3QIDAQAB",
   "permissions": [
     "activeTab",
     "nativeMessaging"
   ],
   "action": {
-    "default_title": "YouTube videosunu indir"
+    "default_title": "Vidluma",
+    "default_popup": "popup.html"
   },
   "background": {
     "service_worker": "worker.js"
